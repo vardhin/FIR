@@ -42,7 +42,7 @@ export default function Navbar() {
         <button className="nav-logo" onClick={() => scrollTo("hero")}>
           <div className="nav-logo-icon">F</div>
           <span className="nav-logo-text">
-            FIR<span className="nav-logo-version">v1.0</span>
+            FIR<span className="nav-logo-version"></span>
           </span>
         </button>
 

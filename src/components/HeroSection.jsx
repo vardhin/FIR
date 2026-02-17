@@ -105,8 +105,8 @@ export default function HeroSection() {
         </div>
 
         <p ref={subtitleRef} className="hero-subtitle">
-          Voice-powered FIR filing assistant. Speak in your language — we handle
-          the paperwork. No typing needed.
+          Voice-powered FIR filing assistant. Speak in your language, we handle
+          the paperwork. 
         </p>
 
         <div ref={badgesRef} className="hero-badges">
