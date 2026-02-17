@@ -1,35 +1,44 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Footer() {
+  const footerRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(".footer-anim", {
+        scrollTrigger: { trigger: footerRef.current, start: "top 90%", toggleActions: "play none none none" },
+        y: 20, opacity: 0, stagger: 0.1, duration: 0.6, ease: "power2.out",
+      });
+    }, footerRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <footer id="footer" className="border-t border-white/[0.04] px-6 py-16">
-      <div className="mx-auto max-w-5xl">
-        <div className="grid gap-10 sm:grid-cols-3">
-          {/* About */}
-          <div className="sm:col-span-2">
-            <div className="mb-4 flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-500/20 text-sm font-black text-primary-400">
-                F
-              </div>
-              <span className="text-lg font-bold text-white">
-                File It Responsibly
-              </span>
+    <footer id="footer" ref={footerRef} className="site-footer">
+      <div className="footer-inner">
+        <div className="footer-grid">
+          <div className="footer-anim">
+            <div className="footer-about-logo">
+              <div className="nav-logo-icon">F</div>
+              <span className="nav-logo-text">File It Responsibly</span>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-surface-400">
+            <p className="footer-about-desc">
               FIR is a voice-powered, AI-guided tool designed to make filing First
               Information Reports accessible to everyone — regardless of literacy
-              or language. Built with the belief that justice should have no
-              barriers.
+              or language. Built with the belief that justice should have no barriers.
             </p>
-            <p className="mt-4 text-sm text-surface-500">
+            <p className="footer-about-langs">
               Supports Telugu, Hindi, Tamil, Kannada, and English.
             </p>
           </div>
 
-          {/* Links */}
-          <div>
-            <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-surface-300">
-              Quick Links
-            </h4>
-            <ul className="space-y-2 text-sm text-surface-400">
+          <div className="footer-anim">
+            <h4 className="footer-links-title">Quick Links</h4>
+            <ul>
               {[
                 { label: "Home", id: "hero" },
                 { label: "How It Works", id: "how-it-works" },
@@ -38,12 +47,10 @@ export default function Footer() {
               ].map((link) => (
                 <li key={link.id}>
                   <button
+                    className="footer-link"
                     onClick={() =>
-                      document
-                        .getElementById(link.id)
-                        ?.scrollIntoView({ behavior: "smooth" })
+                      document.getElementById(link.id)?.scrollIntoView({ behavior: "smooth" })
                     }
-                    className="transition-colors hover:text-primary-400"
                   >
                     {link.label}
                   </button>
@@ -53,16 +60,12 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.04] pt-8 sm:flex-row">
-          <p className="text-xs text-surface-500">
+        <div className="section-divider" style={{ marginTop: 48 }} />
+        <div className="footer-bottom footer-anim">
+          <p className="footer-copy">
             © {new Date().getFullYear()} File It Responsibly. Built for the people.
           </p>
-          <div className="flex items-center gap-4">
-            <span className="text-xs text-surface-600">
-              Made with ❤️ for accessible justice
-            </span>
-          </div>
+          <span className="footer-heart">Made with ❤️ for accessible justice</span>
         </div>
       </div>
     </footer>

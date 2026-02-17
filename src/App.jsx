@@ -10,7 +10,7 @@ function App() {
   const [firReport, setFirReport] = useState(null);
 
   return (
-    <div className="min-h-screen bg-[#050510] bg-grid">
+    <div className="app-shell">
       <Navbar />
       <HeroSection />
       <HowItWorks />

@@ -3,77 +3,73 @@ import gsap from "gsap";
 
 export default function HeroSection() {
   const containerRef = useRef(null);
-  const fRef = useRef(null);
-  const iRef = useRef(null);
-  const rRef = useRef(null);
   const fExpandRef = useRef(null);
   const iExpandRef = useRef(null);
   const rExpandRef = useRef(null);
   const subtitleRef = useRef(null);
   const badgesRef = useRef(null);
+  const scrollRef = useRef(null);
+  const taglineRef = useRef(null);
+  const statsRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Set initial states — expanded parts hidden
       gsap.set([fExpandRef.current, iExpandRef.current, rExpandRef.current], {
-        width: 0,
-        opacity: 0,
-        overflow: "hidden",
-        display: "inline-block",
+        width: 0, opacity: 0, overflow: "hidden", display: "inline-block",
       });
-      gsap.set(subtitleRef.current, { opacity: 0, y: 20 });
+      gsap.set(taglineRef.current, { opacity: 0, y: 12 });
+      gsap.set(subtitleRef.current, { opacity: 0, y: 24 });
       gsap.set(badgesRef.current, { opacity: 0, y: 20 });
+      gsap.set(scrollRef.current, { opacity: 0 });
+      gsap.set(statsRef.current, { opacity: 0, y: 16 });
 
-      const tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        delay: 0.3,
-      });
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" }, delay: 0.3 });
 
-      // 1. Letters fly in
+      // Letters fly in
       tl.from(".fir-letter", {
-        y: 80,
-        opacity: 0,
-        rotationX: -90,
-        stagger: 0.12,
-        duration: 0.9,
-        ease: "back.out(1.7)",
+        y: 70, opacity: 0, rotationX: -50, stagger: 0.18, duration: 1.1, ease: "back.out(1.3)",
       });
 
-      // 2. Pause, then expand each letter into its full word
-      tl.to(
-        fExpandRef.current,
-        { width: "auto", opacity: 1, duration: 0.7, ease: "power2.inOut" },
-        "+=0.6"
-      );
-      tl.to(
-        iExpandRef.current,
-        { width: "auto", opacity: 1, duration: 0.5, ease: "power2.inOut" },
-        "-=0.3"
-      );
-      tl.to(
-        rExpandRef.current,
-        { width: "auto", opacity: 1, duration: 0.7, ease: "power2.inOut" },
-        "-=0.3"
-      );
+      // Small tagline above title fades in
+      tl.to(taglineRef.current, { opacity: 1, y: 0, duration: 0.5 }, "-=0.4");
 
-      // 3. Subtitle
-      tl.to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.6 }, "-=0.2");
+      // Expand into full words with a stagger cascade
+      tl.to(fExpandRef.current, { width: "auto", opacity: 1, duration: 0.55, ease: "power2.inOut" }, "+=0.4");
+      tl.to(iExpandRef.current, { width: "auto", opacity: 1, duration: 0.35, ease: "power2.inOut" }, "-=0.2");
+      tl.to(rExpandRef.current, { width: "auto", opacity: 1, duration: 0.55, ease: "power2.inOut" }, "-=0.2");
 
-      // 4. Badges
+      // Subtitle
+      tl.to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.7 }, "-=0.15");
+
+      // Badges stagger in
       tl.to(badgesRef.current, { opacity: 1, y: 0, duration: 0.5 }, "-=0.3");
+      tl.from(".hero-badge", { y: 8, opacity: 0, stagger: 0.08, duration: 0.35, ease: "power2.out" }, "-=0.3");
 
-      // Background orbs floating
+      // Stats row
+      tl.to(statsRef.current, { opacity: 1, y: 0, duration: 0.5 }, "-=0.15");
+      tl.from(".hero-stat", { y: 10, opacity: 0, stagger: 0.1, duration: 0.35, ease: "power2.out" }, "-=0.3");
+
+      // Scroll indicator
+      tl.to(scrollRef.current, { opacity: 1, duration: 0.6 }, "-=0.1");
+
+      // Floating orbs
       gsap.to(".hero-orb", {
-        y: "random(-20, 20)",
-        x: "random(-15, 15)",
-        duration: "random(4, 7)",
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        stagger: { each: 0.8, from: "random" },
+        y: "random(-18, 18)", x: "random(-12, 12)",
+        duration: "random(5, 8)", repeat: -1, yoyo: true,
+        ease: "sine.inOut", stagger: { each: 1, from: "random" },
       });
-    }, containerRef);
 
+      // Parallax on mouse for orbs
+      const handleMouse = (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 2;
+        const y = (e.clientY / window.innerHeight - 0.5) * 2;
+        gsap.to(".hero-orb-1", { x: x * 15, y: y * 10, duration: 1.2, ease: "power2.out" });
+        gsap.to(".hero-orb-2", { x: x * -10, y: y * -8, duration: 1.2, ease: "power2.out" });
+        gsap.to(".hero-orb-3", { x: x * 8, y: y * 12, duration: 1.2, ease: "power2.out" });
+      };
+      window.addEventListener("mousemove", handleMouse);
+      return () => window.removeEventListener("mousemove", handleMouse);
+    }, containerRef);
     return () => ctx.revert();
   }, []);
 
@@ -82,117 +78,74 @@ export default function HeroSection() {
   };
 
   return (
-    <section
-      id="hero"
-      ref={containerRef}
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6"
-    >
-      {/* Background */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="hero-orb absolute left-[20%] top-[25%] h-72 w-72 rounded-full bg-primary-500/[0.07] blur-[100px]" />
-        <div className="hero-orb absolute right-[20%] top-[35%] h-96 w-96 rounded-full bg-primary-700/[0.05] blur-[120px]" />
-        <div className="hero-orb absolute bottom-[25%] left-[35%] h-64 w-64 rounded-full bg-rose/[0.04] blur-[100px]" />
-      </div>
+    <section id="hero" ref={containerRef} className="hero">
+      <div className="hero-orb hero-orb-1" />
+      <div className="hero-orb hero-orb-2" />
+      <div className="hero-orb hero-orb-3" />
 
-      {/* Grid overlay */}
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
+      <div className="hero-content">
+        {/* Small tagline above title */}
+        <div ref={taglineRef} className="hero-tagline">
+          Justice should have no barriers
+        </div>
 
-      {/* Content */}
-      <div className="relative z-10 text-center">
-        {/* FIR → File It Responsibly inline expansion */}
-        <div className="mb-6 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1">
-          {/* F - File */}
-          <span className="flex items-baseline">
-            <span
-              ref={fRef}
-              className="fir-letter inline-block bg-gradient-to-b from-white via-white to-surface-400 bg-clip-text text-7xl font-black text-transparent sm:text-8xl lg:text-9xl"
-            >
-              F
-            </span>
-            <span
-              ref={fExpandRef}
-              className="whitespace-nowrap bg-gradient-to-b from-surface-200 to-surface-400 bg-clip-text text-4xl font-bold text-transparent sm:text-5xl lg:text-6xl"
-            >
-              ile
-            </span>
+        <div className="hero-title-row">
+          <span className="hero-word">
+            <span className="fir-letter hero-letter">F</span>
+            <span ref={fExpandRef} className="hero-expand">ile</span>
           </span>
-
-          {/* I - It */}
-          <span className="flex items-baseline">
-            <span
-              ref={iRef}
-              className="fir-letter inline-block bg-gradient-to-b from-white via-white to-surface-400 bg-clip-text text-7xl font-black text-transparent sm:text-8xl lg:text-9xl"
-            >
-              I
-            </span>
-            <span
-              ref={iExpandRef}
-              className="whitespace-nowrap bg-gradient-to-b from-surface-200 to-surface-400 bg-clip-text text-4xl font-bold text-transparent sm:text-5xl lg:text-6xl"
-            >
-              t
-            </span>
+          <span className="hero-word">
+            <span className="fir-letter hero-letter">I</span>
+            <span ref={iExpandRef} className="hero-expand">t</span>
           </span>
-
-          {/* R - Responsibly */}
-          <span className="flex items-baseline">
-            <span
-              ref={rRef}
-              className="fir-letter inline-block bg-gradient-to-b from-white via-white to-surface-400 bg-clip-text text-7xl font-black text-transparent sm:text-8xl lg:text-9xl"
-            >
-              R
-            </span>
-            <span
-              ref={rExpandRef}
-              className="whitespace-nowrap bg-gradient-to-b from-surface-200 to-surface-400 bg-clip-text text-4xl font-bold text-transparent sm:text-5xl lg:text-6xl"
-            >
-              esponsibly
-            </span>
+          <span className="hero-word">
+            <span className="fir-letter hero-letter">R</span>
+            <span ref={rExpandRef} className="hero-expand">esponsibly</span>
           </span>
         </div>
 
-        {/* Subtitle */}
-        <p
-          ref={subtitleRef}
-          className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-surface-400 sm:text-lg"
-        >
+        <p ref={subtitleRef} className="hero-subtitle">
           Voice-powered FIR filing assistant. Speak in your language — we handle
           the paperwork. No typing needed.
         </p>
 
-        {/* Badges */}
-        <div ref={badgesRef} className="flex flex-wrap items-center justify-center gap-3">
+        <div ref={badgesRef} className="hero-badges">
           {[
             { icon: "🎙️", text: "Voice Input" },
             { icon: "🌐", text: "Telugu & More" },
             { icon: "🤖", text: "AI Guided" },
             { icon: "📄", text: "Instant Report" },
           ].map((b) => (
-            <span
-              key={b.text}
-              className="glass-subtle flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-surface-300"
-            >
-              <span>{b.icon}</span>
+            <span key={b.text} className="hero-badge">
+              <span className="hero-badge-icon">{b.icon}</span>
               {b.text}
             </span>
           ))}
         </div>
 
-        {/* Scroll indicator */}
-        <button
-          onClick={scrollToChat}
-          className="mx-auto mt-16 flex flex-col items-center gap-2 text-surface-500 transition-colors hover:text-primary-400"
-        >
-          <span className="text-xs font-medium tracking-widest uppercase">Scroll to begin</span>
-          <svg
-            className="h-5 w-5 animate-bounce"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
-        </button>
+        {/* Stats row — social proof */}
+        <div ref={statsRef} className="hero-stats">
+          {[
+            { value: "5+", label: "Languages" },
+            { value: "100%", label: "Free & Open" },
+            { value: "< 2min", label: "To File" },
+            { value: "PDF/DOC", label: "Export" },
+          ].map((s) => (
+            <div key={s.label} className="hero-stat">
+              <span className="hero-stat-value">{s.value}</span>
+              <span className="hero-stat-label">{s.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div ref={scrollRef} className="hero-scroll-wrap">
+          <button onClick={scrollToChat} className="hero-scroll">
+            <span className="hero-scroll-label">Scroll to begin</span>
+            <svg className="hero-scroll-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
   );

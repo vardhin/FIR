@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { id: "hero", label: "Home" },
@@ -12,75 +11,82 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const [active, setActive] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
-
-      // Determine active section
       const sections = NAV_ITEMS.map((n) => document.getElementById(n.id)).filter(Boolean);
       let current = "hero";
       for (const section of sections) {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= 200) current = section.id;
+        if (section.getBoundingClientRect().top <= 200) current = section.id;
+      }
+      // If scrolled to the very bottom, force "About" active
+      if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 50) {
+        current = "footer";
       }
       setActive(current);
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setMobileOpen(false);
   };
 
   return (
-    <nav
-      className={cn(
-        "no-print fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-        scrolled
-          ? "glass py-3 shadow-lg shadow-black/20"
-          : "bg-transparent py-5"
-      )}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
-        {/* Logo */}
-        <button
-          onClick={() => scrollTo("hero")}
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-white transition-opacity hover:opacity-80"
-        >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-500/20 text-sm font-black text-primary-400">
-            F
-          </div>
-          <span>
-            FIR<span className="ml-1 text-xs font-normal text-surface-400">v1.0</span>
+    <nav className={`navbar no-print ${scrolled ? "scrolled" : ""}`}>
+      <div className="navbar-inner">
+        <button className="nav-logo" onClick={() => scrollTo("hero")}>
+          <div className="nav-logo-icon">F</div>
+          <span className="nav-logo-text">
+            FIR<span className="nav-logo-version">v1.0</span>
           </span>
         </button>
 
-        {/* Nav Links */}
-        <div className="hidden items-center gap-1 rounded-full border border-white/5 bg-white/[0.03] p-1 backdrop-blur-md sm:flex">
+        <div className="nav-links">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
+              className={`nav-link ${active === item.id ? "active" : ""}`}
               onClick={() => scrollTo(item.id)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-300",
-                active === item.id
-                  ? "bg-primary-500/20 text-primary-300 shadow-sm shadow-primary-500/10"
-                  : "text-surface-400 hover:text-white"
-              )}
             >
               {item.label}
             </button>
           ))}
         </div>
 
-        {/* CTA */}
         <button
-          onClick={() => scrollTo("chat")}
-          className="rounded-full bg-primary-500/15 px-5 py-2 text-xs font-semibold text-primary-300 ring-1 ring-primary-500/20 transition-all hover:bg-primary-500/25 hover:ring-primary-500/40 active:scale-95"
+          className="nav-mobile-btn"
+          onClick={() => setMobileOpen(!mobileOpen)}
         >
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            {mobileOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            )}
+          </svg>
+        </button>
+
+        <button className="nav-cta nav-cta-desktop" onClick={() => scrollTo("chat")}>
+          Start Filing →
+        </button>
+      </div>
+
+      <div className={`nav-mobile-dropdown ${mobileOpen ? "open" : ""}`}>
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            className={`nav-link ${active === item.id ? "active" : ""}`}
+            onClick={() => scrollTo(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+        <button className="nav-cta" onClick={() => scrollTo("chat")}>
           Start Filing →
         </button>
       </div>
