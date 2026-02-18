@@ -10,11 +10,6 @@ export const APP_FULL_NAME = "File It Responsibly";
 
 export const LANGUAGES = [
   { code: "en-US", label: "English", shortLabel: "EN" },
-  { code: "en-IN", label: "English (India)", shortLabel: "EN-IN" },
-  { code: "te-IN", label: "Telugu", shortLabel: "తెలుగు" },
-  { code: "hi-IN", label: "Hindi", shortLabel: "हिंदी" },
-  { code: "ta-IN", label: "Tamil", shortLabel: "தமிழ்" },
-  { code: "kn-IN", label: "Kannada", shortLabel: "ಕನ್ನಡ" },
 ];
 
 export const FIR_SECTIONS = [

@@ -126,7 +126,7 @@ export default function HeroSection() {
         {/* Stats row — social proof */}
         <div ref={statsRef} className="hero-stats">
           {[
-            { value: "5+", label: "Languages" },
+            { value: "EN", label: "English" },
             { value: "100%", label: "Free & Open" },
             { value: "< 2min", label: "To File" },
             { value: "PDF/DOC", label: "Export" },

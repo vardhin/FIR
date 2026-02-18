@@ -9,7 +9,7 @@ export class SpeechToTextService {
     this.onError = null;
     this.onEnd = null;
     this.onStart = null;
-    this.language = "te-IN"; // Default Telugu
+    this.language = "en-US"; // Default English
     this._restarting = false;
   }
 
@@ -112,7 +112,7 @@ export class TextToSpeechService {
   constructor() {
     this.synth = window.speechSynthesis;
     this.currentUtterance = null;
-    this.language = "te-IN"; // Default Telugu
+    this.language = "en-US"; // Default English
     this.rate = 0.92; // Slightly slower = more natural
     this.pitch = 1.05;
     this.isSpeaking = false;

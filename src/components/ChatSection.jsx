@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { sttService, ttsService } from "@/services/speechServices";
 import { chatBot } from "@/services/chatService";
-import { LANGUAGES } from "@/config/constants";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +13,7 @@ export default function ChatSection({ onFIRReady }) {
   const [interimText, setInterimText] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [language, setLanguage] = useState("te-IN");
+  const [language, setLanguage] = useState("en-US");
   const [hasStarted, setHasStarted] = useState(false);
   const [micPermission, setMicPermission] = useState("unknown");
   const [isFocused, setIsFocused] = useState(false);
@@ -65,12 +64,6 @@ export default function ChatSection({ onFIRReady }) {
       gsap.from(".chat-box", {
         scrollTrigger: { trigger: sectionRef.current, start: "top 70%", toggleActions: "play none none none" },
         y: 40, opacity: 0, duration: 0.8, delay: 0.3, ease: "power3.out",
-      });
-
-      // Language buttons
-      gsap.from(".lang-btn", {
-        scrollTrigger: { trigger: sectionRef.current, start: "top 80%", toggleActions: "play none none none" },
-        y: 10, opacity: 0, stagger: 0.05, duration: 0.3, delay: 0.2, ease: "power2.out",
       });
     }, sectionRef);
 
@@ -172,13 +165,6 @@ export default function ChatSection({ onFIRReady }) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
 
-  const handleLanguageChange = (code) => {
-    setLanguage(code);
-    sttService.setLanguage(code);
-    ttsService.setLanguage(code);
-    chatBot.setLanguage(code);
-  };
-
   const handleNewFIR = () => {
     chatBot.reset(); chatBot.setLanguage(language);
     setMessages([]); setHasStarted(false); onFIRReady(null);
@@ -199,18 +185,6 @@ export default function ChatSection({ onFIRReady }) {
           <p className="section-desc chat-header-anim">
             Use the microphone to speak or type your responses below. The assistant will guide you.
           </p>
-        </div>
-
-        <div className="lang-selector">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.code}
-              className={`lang-btn ${language === lang.code ? "active" : ""}`}
-              onClick={() => handleLanguageChange(lang.code)}
-            >
-              {lang.shortLabel}
-            </button>
-          ))}
         </div>
 
         <div
