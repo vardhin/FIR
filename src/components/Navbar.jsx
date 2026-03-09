@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const NAV_ITEMS = [
   { id: "hero", label: "Home" },
@@ -12,6 +13,7 @@ export default function Navbar() {
   const [active, setActive] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -71,9 +73,14 @@ export default function Navbar() {
           </svg>
         </button>
 
-        <button className="nav-cta nav-cta-desktop" onClick={() => scrollTo("chat")}>
-          Start Filing →
-        </button>
+        <div className="nav-actions-desktop">
+          <button className="nav-signin" onClick={() => navigate("/auth")}>
+            Sign In
+          </button>
+          <button className="nav-cta nav-cta-desktop" onClick={() => scrollTo("chat")}>
+            Start Filing →
+          </button>
+        </div>
       </div>
 
       <div className={`nav-mobile-dropdown ${mobileOpen ? "open" : ""}`}>
@@ -86,6 +93,9 @@ export default function Navbar() {
             {item.label}
           </button>
         ))}
+        <button className="nav-signin" onClick={() => { setMobileOpen(false); navigate("/auth"); }}>
+          Sign In
+        </button>
         <button className="nav-cta" onClick={() => scrollTo("chat")}>
           Start Filing →
         </button>
